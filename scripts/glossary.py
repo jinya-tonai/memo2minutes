@@ -2,9 +2,9 @@
 """Glossary helper for memo2minutes (no external deps).
 
 Usage:
-  python3 scripts/glossary.py search <query>     # search term/alias/misrecognition
-  python3 scripts/glossary.py list               # list confirmed terms
-  python3 scripts/glossary.py check <file>       # report known misrecognitions found in a transcript
+  python3 scripts/glossary.py [--root <data-repo>] search <query>
+  python3 scripts/glossary.py [--root <data-repo>] list
+  python3 scripts/glossary.py [--root <data-repo>] check <file>
 """
 import sys
 from pathlib import Path
@@ -25,23 +25,28 @@ def load_terms():
     return data.get("terms") or []
 
 def main() -> int:
-    if len(sys.argv) < 2:
+    argv = sys.argv[1:]
+    global GLOSSARY
+    if argv[:1] == ["--root"]:
+        GLOSSARY = Path(argv[1]).expanduser() / "glossary" / "glossary.yaml"
+        argv = argv[2:]
+    if not argv:
         print(__doc__); return 2
-    cmd = sys.argv[1]
+    cmd = argv[0]
     terms = load_terms()
     if cmd == "list":
         for t in terms:
             print(f"- {t['term']} ({t.get('definition','')}) count={t.get('count',0)}")
         return 0
-    if cmd == "search" and len(sys.argv) >= 3:
-        q = sys.argv[2].lower()
+    if cmd == "search" and len(argv) >= 2:
+        q = argv[1].lower()
         hits = [t for t in terms if q in str(t).lower()]
         for t in hits:
             print(t)
         print(f"{len(hits)} hit(s)")
         return 0
-    if cmd == "check" and len(sys.argv) >= 3:
-        text = Path(sys.argv[2]).read_text(encoding="utf-8")
+    if cmd == "check" and len(argv) >= 2:
+        text = Path(argv[1]).read_text(encoding="utf-8")
         found = 0
         for t in terms:
             for bad in t.get("misrecognitions") or []:

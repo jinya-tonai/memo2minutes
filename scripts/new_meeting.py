@@ -18,9 +18,10 @@ def slugify(title: str) -> str:
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--title", required=True)
+    p.add_argument("--root", default=str(ROOT), help="Data repository root (default: the folder containing this skill)")
     p.add_argument("--date", default=date.today().isoformat(), help="YYYY-MM-DD")
     args = p.parse_args()
-    folder = ROOT / "meetings" / f"{args.date}_{slugify(args.title)}"
+    folder = Path(args.root).expanduser() / "meetings" / f"{args.date}_{slugify(args.title)}"
     if folder.exists():
         print(f"already exists: {folder}")
         return 1

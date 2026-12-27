@@ -1,22 +1,43 @@
 # memo2minutes
 
-iPhoneボイスメモの文字起こしと会議資料から議事録を作る Muse skill。
+iPhoneボイスメモの文字起こしと会議資料から議事録を作る Agent Skill（Claude Code などで使える SKILL.md 形式）。
 用語集が議事録を作るたびに育ち、iPhone文字起こしの誤認識（例: スノーフレイク → Snowflake）を次回から自動で直せるようになる。
+
+## インストール
+
+Claude Code の場合、skills フォルダにクローンするだけ。
+
+```bash
+# 個人用
+git clone https://github.com/jinya-tonai/memo2minutes ~/.claude/skills/memo2minutes
+
+# プロジェクト用なら
+git clone https://github.com/jinya-tonai/memo2minutes .claude/skills/memo2minutes
+```
+
+SKILL.md の frontmatter（name / description / allowed-tools）を読む他の Agent Skills 対応ランタイムでも同じ構成で使える。
 
 ## 使い方
 
-### 1. 会議フォルダを作る
+### 1. データ用リポジトリを用意する
 
-作業リポジトリ（文字起こしと議事録を置く場所。GitHub には上げないローカル専用リポジトリ）で、会議1件ごとにフォルダを作る。
+文字起こしと議事録は、skill 本体とは別のフォルダ（データ用リポジトリ）に置く。既定の想定は `~/workspace/memo2minutes/`。クライアント名や会議の中身を含むので、公開リポジトリとは分けること。
+
+最初に skill 同梱の雛形をコピーしておく。
 
 ```bash
-python3 scripts/new_meeting.py --title "クラシエ 定例"
-# -> meetings/2026-12-28_クラシエ-定例/
+mkdir -p ~/workspace/memo2minutes
+cp -r templates scripts glossary ~/workspace/memo2minutes/
 ```
 
-手でフォルダを作ってもよい。形式は `meetings/YYYY-MM-DD_<会議名>/`。
+### 2. 会議フォルダを作って材料を入れる
 
-### 2. フォルダに材料を入れる
+```bash
+python3 scripts/new_meeting.py --root ~/workspace/memo2minutes --title "クラシエ 定例"
+# -> ~/workspace/memo2minutes/meetings/2026-12-28_クラシエ-定例/
+```
+
+フォルダに置くもの:
 
 | ファイル | 中身 |
 |---|---|
@@ -24,7 +45,7 @@ python3 scripts/new_meeting.py --title "クラシエ 定例"
 | `materials/` | 会議資料。PDF、スライド、表計算、メモなど形式は問わない |
 | `meta.yaml` | 会議名・日時・参加者。分かる範囲でよい（雛形が自動で置かれる） |
 
-### 3. Muse に頼む
+### 3. エージェントに頼む
 
 フォルダのパスと一緒に一言言うだけ。
 
@@ -60,20 +81,19 @@ python3 scripts/new_meeting.py --title "クラシエ 定例"
 用語集のヘルパー:
 
 ```bash
-python3 scripts/glossary.py list                 # 確定用語の一覧
-python3 scripts/glossary.py search snowflake     # 用語・略称・誤認識から検索
-python3 scripts/glossary.py check transcript.txt # 文字起こし内の既知の誤認識を検出
+python3 scripts/glossary.py --root ~/workspace/memo2minutes list
+python3 scripts/glossary.py --root ~/workspace/memo2minutes search snowflake
+python3 scripts/glossary.py --root ~/workspace/memo2minutes check transcript.txt
 ```
 
 ## リポジトリの構成
 
 ```
-SKILL.md          # skill 本体（Muse が読む手順）
-skill.yaml        # skill のメタデータ
+SKILL.md          # skill 本体（frontmatter + 手順）
 templates/
   minutes.md      # 議事録テンプレート
 scripts/
-  new_meeting.py  # 会議フォルダの雛形を作る
+  new_meeting.py  # 会議フォルダの雛形を作る（--root でデータ用リポジトリを指定）
   glossary.py     # 用語集の検索・誤認識チェック
 glossary/
   glossary.yaml   # 確定用語集（種データ）
@@ -84,7 +104,7 @@ examples/
 
 ## 注意
 
-- このリポジトリは skill 本体だけを置く場所。実際の文字起こしと議事録はクライアント名や個人名を含むため、別のローカルリポジトリで管理し、ここには入れない
+- このリポジトリは skill 本体だけを置く場所。実際の文字起こしと議事録は別のローカルリポジトリで管理し、ここには入れない
 - この skill 自体は音声認識をしない。文字起こしは iPhoneボイスメモ側で行い、テキストを渡す前提
 - 議事録の外部送信やタスク登録はしない。それらは別途頼まれたときだけ行う
 
