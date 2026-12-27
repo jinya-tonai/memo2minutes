@@ -1,0 +1,43 @@
+# 確定した用語集（正本）
+# 1件の形式:
+#   - term: 正しい表記
+#     reading: 読み（任意）
+#     aliases: [略称や別表記]
+#     misrecognitions: [iPhone文字起こしが吐く誤表記]
+#     definition: 一言の意味
+#     context: どの案件・文脈の語か
+#     first_seen: YYYY-MM-DD
+#     count: 登場回数
+terms:
+  - term: Snowflake
+    reading: スノーフレーク
+    aliases: []
+    misrecognitions: [スノーフレイク, スノウフレーク]
+    definition: クラウドDWH
+    context: データ基盤
+    first_seen: 2026-12-28
+    count: 1
+  - term: dbt
+    reading: ディービーティー
+    aliases: [dbt Core, dbt Cloud]
+    misrecognitions: [ディービーティ, DBT]
+    definition: SQLベースのデータ変換ツール
+    context: データ基盤
+    first_seen: 2026-12-28
+    count: 1
+  - term: TROCCO
+    reading: トロッコ
+    aliases: []
+    misrecognitions: [とろっこ]
+    definition: データ連携・ワークフローサービス
+    context: データ基盤
+    first_seen: 2026-12-28
+    count: 1
+  - term: Fivetran
+    reading: ファイブトラン
+    aliases: []
+    misrecognitions: [ファイブトランス]
+    definition: マネージドデータ連携サービス
+    context: データ基盤
+    first_seen: 2026-12-28
+    count: 1
