@@ -1,5 +1,0 @@
-name: "memo2minutes"
-title: "ボイスメモ議事録 (memo2minutes)"
-description: "iPhoneボイスメモの文字起こしと会議資料が入ったフォルダのパスを渡されると、用語集で誤認識を直しながら議事録を作り、新しい用語を用語集の候補として育てる。"
-category: "Work and knowledge"
-include_in_prompt: true
